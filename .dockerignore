@@ -1,0 +1,16 @@
+.git
+.venv*
+venv
+.idea
+__pycache__
+.pytest_cache
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite*
+projects.json
+documents.json
+uploads
+chunks
+data
