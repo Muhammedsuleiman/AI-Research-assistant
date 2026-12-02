@@ -1,0 +1,4 @@
+See README.md for fresh installation and Docker instructions.
+For an existing installation, stop the server and back up research.db and uploads before upgrading.
+Keep your local .env, uploads, database and virtual environment private.
+Run setup_project.py and run_tests.py before starting Uvicorn.
