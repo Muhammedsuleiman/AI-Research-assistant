@@ -60,3 +60,95 @@ The commits use the configured Git author identity, which includes an email addr
 - Hosted deployment and any purchase require separate approval. Local Docker validation covered loopback access and disposable volumes.
 - Review publication scope and approve pushing the repository and sharing portfolio materials separately.
 - The current implementation samples uploaded pages, uses lexical source ranking and provider result order, and records source dates where available. It does not independently verify publisher authority or claim support. Academic full-text ingestion, Unicode font coverage, broad accessibility testing, per-user authorization and distributed job processing remain open.
+
+## Advanced academic research extension
+
+The advanced workflow adds a separate academic queue without changing the original research modes. It uses two additive SQLite tables, one for jobs and checkpointed section versions and one for project-scoped report embeddings. Plans, usage, evidence, section histories, and export bytes are associated with the existing project. A pre-change SQLite backup passed integrity checking.
+
+The dashboard supports depth and length estimates, academic level and report type, cover and formatting settings, research source preferences, outline review, section editing and regeneration, version history, PDF and DOCX downloads, and evidence questions. PDF and DOCX share one compiled content representation. ReportLab produces the PDF, and Python's standard library builds the editable Word package. No package was added.
+
+The initial Windows baseline passed 70 pytest cases, 32 legacy checks and four CLI/API integration checkpoints. The offline academic acceptance configures a 50-page undergraduate final-year project on the impact of AI on cybersecurity and follows the complete plan-to-exports pipeline. Its synthetic evidence intentionally produces a shorter report. Live 40–50-page quality, evidence support and Microsoft Word rendering remain unverified and require separate approval or environment access.
+
+Remaining gaps include dedicated XLSX and primary research ingestion, full-text academic retrieval, automatic citation style compliance checks, versioned export files, Roman front matter, tables and figures, semantic contradiction review, and evidence-backed length expansion. Guideline extraction and deterministic CSV profiles are local previews. No external provider calls or public release occurred during academic development.
+
+The complete post-change Windows suite passed 77 pytest cases, 32 legacy checks and four CLI/API integration checkpoints, with zero failures and skips. The existing pytest-asyncio fixture-scope advisory appeared. The original project, document and history records still match the pre-change SQLite backup.
+
+The separate synthetic layout load produced a 45-page PDF and 14,700 words across 20 sections. The Word package contained editable paragraph text. See the [academic dashboard screenshots](docs/screenshots/README.md#advanced-academic-research).
+
+## Live academic acceptance follow-up
+
+One approved, isolated job researched defensive AI for security alert triage. It used six Gemini requests, one Tavily request and one OpenAlex request. Two model-generated outlines failed validation. The same job continued with a reviewed one-section outline, retained its collected evidence and analysis through recovery, and completed after the generation request was narrowed. The original export rendered five pages with 64 words. The page target was eight.
+
+The citation audit found that bracketed groups had bypassed the compiler's single-ID validation. The IDs in the draft were present in stored evidence, but an assertion about reducing adversarial vulnerabilities exceeded what the available excerpts supported. Grouped ID validation and an outline recovery route were added. The original live draft and exports were retained for comparison.
+
+The reviewed offline recompile produced a five-page, 77-word PDF and editable DOCX. Two cited references matched the stored web excerpt and academic abstract. Both hyperlinks were present in the PDF. The DOCX package and its XML parsed successfully, and it contained the editable paragraphs, both source URLs and a Word contents field. The review checked the claims against available excerpts, not against full-text academic material. Live unassisted outline generation, live long-form output and Word layout remain unverified.
+
+The local artifacts are held under the ignored academic validation directory. There was no public deployment or publication.
+
+The final Windows regression passed 79 pytest cases, 32 legacy checks and four CLI/API integration checkpoints, with zero failures or skips.
+
+## Validated-outline live continuation
+
+The saved structured Gemini outline passed validation and was approved as generated. The same job then attempted the full research phase without manual recovery. The approved continuation used two Tavily searches, two OpenAlex searches, and two Gemini calls. The four searches succeeded and yielded ten first-chapter evidence records. One evidence analysis was saved. The next Gemini call returned HTTP 200, but the adapter reported an invalid or blocked response during first-section writing. The run stopped without establishing the precise provider failure.
+
+The outline, evidence, and analysis remained stored. No section was saved, and both export endpoints correctly returned HTTP 409. Citation and export acceptance for a live run without manual recovery therefore remains open. The earlier manually reviewed export remains a separate result.
+
+### Offline Gemini diagnostics and search allocation
+
+Gemini generation now reports fixed diagnostic messages for blocked prompts or candidates, missing candidates, empty output, malformed responses, token truncation and other incomplete responses. The diagnostics omit provider-supplied text, prompts, research evidence and credentials.
+
+Academic jobs divide the remaining search budget across chapters and interleave enabled search providers. Each chapter's search ceiling is checkpointed to preserve the allocation after an interruption. Mocked regression coverage verified that a four-request budget collected web and academic evidence for both chapters.
+
+The complete Windows suite passed 88 pytest cases, 32 legacy checks and four CLI/API integration checkpoints, with zero failures or skips. Live provider verification remains subject to approval. No live provider calls, push or deployment occurred.
+
+## Fresh live acceptance after diagnostic and search allocation changes
+
+The approved job completed end to end without manual recovery. The app saved and approved the generated two-chapter outline without edits, allocated one Tavily and one OpenAlex request to each chapter, saved both drafts, and compiled PDF and DOCX. The run stayed within six Gemini calls and four searches. Retries and fallback were disabled. Each chapter received four web excerpts and four academic abstracts.
+
+The completed report rendered seven PDF pages against an eight-page target. It contained 712 generated words and six cited references. Citation IDs matched each chapter's stored evidence and the PDF included clickable reference URLs. The DOCX was a valid Open XML package with editable paragraphs, source URLs and a Word contents field. The document was not opened in desktop Word.
+
+The content review found weaker alignment between the first draft and its analyst-oversight outline, repeated chapter material in the abstract and broad claims requiring stronger evidence. The result verifies workflow completion, balanced retrieval, reference traceability and export integrity. Academic claim support and editorial quality still require human review. The unchanged live artifacts remain in the ignored validation directory. Nothing was pushed or deployed.
+
+### Offline academic report quality checks
+
+Section prompts now bind writing to the approved chapter and section objective and ask for citations on the supported sentence. Export screening withholds paragraphs that strongly match a different chapter. It preserves the saved draft for review. Abstract compilation retains at most one concise paragraph, removes text that repeats chapter wording, and uses a neutral fallback when no suitable text remains.
+
+The reviewer flags sentences with missing citations, numbers absent from cited excerpts, broad or causal language that exceeds the wording found in an excerpt, and low vocabulary overlap with cited evidence. The dashboard exposes flagged text and the exports identify the affected sections. These rules are screening heuristics and can miss unsupported paraphrases or flag valid claims. Human review remains necessary.
+
+An offline recompile of the saved live draft withheld an outline-drift paragraph, removed repeated chapter material from the abstract, and flagged an overbroad claim and missing sentence-level citations. It produced a six-page PDF and editable DOCX with five remaining references. Original live artifacts were retained. The complete Windows regression passed 90 pytest cases, 32 legacy checks and four integration checkpoints. No provider calls, push or deployment occurred.
+
+### Live report-quality acceptance
+
+The isolated two-chapter job completed with six Gemini requests, two Tavily searches and two OpenAlex searches. Retries and fallback were disabled. Both chapters received four web excerpts and four academic abstracts. The exported report contained 390 words, six PDF pages against an eight-page target, and five references. The exported citations resolved to stored chapter evidence, the PDF contained clickable reference URLs, and the editable DOCX package and reference URLs passed validation.
+
+The abstract was a single original paragraph with no repeated chapter block. Chapter alignment did not pass editorial review. Chapter one was assigned analyst supervision and governance, but the draft primarily discussed evaluation limitations and the exporter retained it. The screen withheld a chapter-two paragraph that overlaps with oversight topics, although its discussion of evaluation metrics and workload was relevant to chapter two. This shows both a missed drift and an overly aggressive exclusion.
+
+Claim review confirmed that the cited excerpts contained the reported 40% remediation-time reduction and the 94.75% accuracy figure for a synthetic split. Those findings apply to their respective studies. Some wider conclusions, especially the abstract's assertion that analysts ensure false-positive filtering, exceed what the excerpts establish. The screen flagged one uncited chapter-two sentence and did not flag the abstract assertion. Citation traceability and export integrity passed. Chapter alignment and claim screening remain incomplete. Artifacts remain in the ignored local validation directory. Nothing was pushed or deployed.
+
+### Offline quality review follow-up
+
+The outline screen now compares generated headings and paragraphs against the approved chapter's distinctive terms. Review findings preserve all draft prose in PDF and DOCX and leave the stored draft unchanged. The abstract repetition guard remains active. The retained abstract's substantive sentences are screened against individual excerpts cited in the body. The dashboard displays abstract findings, and both exports identify the abstract as a review location when flagged. Vocabulary, numbers and scope checks are screening heuristics and still require editorial review.
+
+The saved live draft replay flagged the previously missed Chapter 1 heading, preserved the Chapter 2 passage about analyst workloads, and flagged the abstract's unsupported false-positive assurance. The offline exports had six PDF pages and seven references. Full Windows regression passed 91 pytest cases, 32 legacy checks and four integration checkpoints. No provider calls, push or deployment occurred.
+
+### Fresh live retest of non-destructive quality screening
+
+The approved isolated job used five Gemini calls and four searches, with retries and fallback disabled. Both chapters collected web and academic evidence. Chapter one saved successfully. Chapter two failed citation validation with missing or unknown evidence IDs. The job stopped without using its sixth Gemini call and preserved its checkpoints.
+
+Running the offline reviewer on the saved first section flagged outline drift and returned the text unchanged. The failed run never generated an abstract or compiled a document. Both export endpoints returned HTTP 409. Live abstract screening and preservation in the compiled exports were therefore unverified in this run. The earlier offline replay still covers those checks. No additional live calls, push or deployment occurred.
+
+### Offline section citation fix
+
+Gemini now writes academic sections as structured prose passages with required citation IDs selected from that chapter's evidence. The application independently validates those IDs and renders bracketed citations. Missing or unknown IDs fail before saving the section. The app keeps previously completed sections and evidence-analysis checkpoints for resume. This change adds no generation call to the normal workflow.
+
+Mocked tests reproduced both a missing ID and an unknown ID in Chapter 2. Each verified that Chapter 1 stayed saved unchanged, the failed section was not saved, and a resume with a valid response completed without regenerating Chapter 1. The full Windows suite passed 93 pytest cases, 32 legacy checks and four CLI/API integration checkpoints. Live verification of structured section writing requires separate approval. No live calls, push or deployment occurred.
+
+### Fresh live verification of structured section citations
+
+The approved isolated job used three Gemini calls and two searches, within the six-call and four-search caps. Retries and fallback were disabled. The structured outline passed, the first chapter collected seven evidence records (four web excerpts and three academic abstracts), and its evidence analysis was saved. Gemini returned HTTP 400 on the first structured section-writing request. The provider's reason was not captured, so the precise cause of the rejected request remains unknown.
+
+The job stopped before saving a draft or reaching Chapter 2. SQLite integrity and foreign-key checks passed, and both export endpoints correctly returned HTTP 409 for the incomplete job. Chapter 2 citation validation and live PDF/DOCX exports remain unverified for the structured section-writing path. The mocked citation and checkpoint regressions remain the verified baseline for that path. No additional live calls, push or deployment occurred.
+
+## Academic publication checkpoint
+
+The academic changes and documentation were prepared for GitHub publication with the latest live limitation documented. The audit excluded local environment files, databases, backups, research uploads and raw validation artifacts. The most recent Windows regression passed 93 pytest cases, 32 legacy checks and four CLI/API integration checkpoints. The latest budgeted live run stopped before Chapter 2 when Gemini rejected the first structured section-writing request with HTTP 400.

@@ -107,3 +107,49 @@ Set a strong APP_PASSWORD and use /health for liveness monitoring. The Basic cre
 - PDF extraction requires selectable text. The app has no OCR. The built-in report fonts cover a limited range of Unicode glyphs.
 - Semantic retrieval uses linear cosine similarity. Completed report evidence is immutable, so model changes create another embedding cache. A report index can be created explicitly or on the first semantic question.
 - The app is a single-workspace deployment. Individual PDF deletion, per-user tenancy and distributed rate limiting are future enhancements.
+
+## Advanced Academic Research
+
+Open **Academic research** in the dashboard and select an existing project. Choose Quick, Standard, Deep or Advanced academic depth, then optionally set target pages or words. The default 45-page Advanced target is a planning input. The job reports the rendered PDF page count and flags a substantial difference from the requested length.
+
+Academic levels range from secondary school and diploma through HND, undergraduate, postgraduate diploma, master's, doctoral and professional research. The document types include final-year and academic projects, dissertations, theses, proposals, literature reviews, research and seminar papers, case studies, technical and professional reports, and custom documents. The editable outline governs the final structure.
+
+Set the source mix, date range and open-access preference. Choose APA-style, Harvard author–date, IEEE-style numeric, MLA-style author–page or Chicago author–date citations. Formatting uses stored metadata and preserves missing values. The supported reference patterns are basic variants. Check them against the institution's detailed style guide.
+
+The cover form supports local-only identity fields, paper size, font choice, margins, line spacing, alignment and numbering. The PDF defaults to A4 and 12-point Times-Roman at 1.5 spacing. A guidelines preview extracts text from PDF or DOCX for manual review. The local CSV preview calculates row counts, missing values and simple numeric summaries. These previews do not send data to external services or attach datasets to generated reports.
+
+```mermaid
+flowchart LR
+  A[Project and length budget] --> B[Gemini structured outline]
+  B --> C[Outline approval]
+  C --> D[Chapter searches and evidence]
+  D --> E[Section analysis and writing]
+  E --> F[SQLite checkpoints and versions]
+  F --> G[Validate references and compile]
+  G --> H[PDF and editable DOCX]
+  F --> I[Project-scoped retrieval and questions]
+```
+
+The worker records completed sections before moving on. Pause or cancel stops work at the next checkpoint. Resume a failed or paused job to retain its completed sections. Edit or regenerate individual sections and review earlier versions. Exports use the latest compiled document. Open the DOCX in Word and update its table-of-contents field. Word and PDF pagination can differ.
+
+Academic jobs require explicit consent and the configured Gemini provider. They use the existing Tavily and OpenAlex adapters and can run without an upload. The estimate counts logical generation calls, excluding internal retries. The ACADEMIC_* settings in .env.example bound pages, words, search and generation calls, estimated tokens and execution time. Keep one worker for the SQLite deployment. Academic jobs share the background thread with other research jobs in that process.
+
+### Academic API
+
+All paths begin at /api/v1/projects/{project_id}/academic-jobs.
+
+| Method and path | Purpose |
+| --- | --- |
+| POST /estimate | Estimate pages, words and logical calls without provider requests |
+| POST /preview/{guidelines or csv} | Inspect bounded file input locally |
+| POST / | Queue a configured job with consent |
+| GET / and GET /{job_id} | List jobs or inspect outline, checkpoints, sources, usage and versions |
+| PUT /{job_id}/outline | Replace the outline while awaiting approval |
+| POST /{job_id}/actions/{action} | Approve, replan, pause, resume or cancel |
+| PATCH /{job_id}/chapters/{chapter}/sections/{section} | Save revised text, or omit text to regenerate, with the expected version |
+| GET /{job_id}/exports/{pdf or docx} | Download the latest completed export |
+| POST /{job_id}/ask | Ask a project-scoped question using keyword or semantic retrieval |
+
+Run the complete suite with run_tests.py. The advanced tests use synthetic provider responses and separate databases. The offline 50-page configuration test validates orchestration and reports the actual shorter rendering from limited test evidence. A live long-form run requires separate approval and available provider quota.
+
+This workflow synthesizes secondary evidence. It can surface missing evidence and render a shorter paper. The app does not perform fieldwork or validate the truth of every cited claim. Academic-level formatting is configurable and still requires human review. Full-text retrieval, Excel or interview ingestion, independently verified peer-review classifications, institution-specific compliance, and automated tables and figures remain out of scope for this implementation.

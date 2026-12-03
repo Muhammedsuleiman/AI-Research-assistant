@@ -60,3 +60,15 @@ report_retrieval.evidence builds chunks from cited source excerpts and generated
 Use a virtual environment to isolate dependencies. Run the legacy checks and pytest together with run_tests.py. Mock ID-bound inputs, errors and provider responses so tests remain cheap and repeatable. Integration tests join multiple layers, such as the API, repository and PDF renderer. Live acceptance covers provider availability, actual source quality and deployment conditions.
 
 Use Git diffs to review one coherent change at a time. The Dockerfile defines a repeatable Linux runtime. A volume keeps state when the container is replaced. Deploy behind HTTPS with authentication and limits. Practice by making an isolated project, tracing one request in PyCharm, adding a test for a malformed plan, and documenting the result in PROJECT_PROGRESS.md.
+
+## 8. Follow an advanced academic job
+
+academic_models.py validates the request, cover settings, evidence preferences and the Gemini outline. A formatting estimate turns the page target into a word budget. A large report needs multiple requests because each provider response has an output limit and sending the entire draft would waste context.
+
+academic_research.py runs each job in the existing background worker and stores it in SQLite. A claim token prevents an earlier worker attempt from publishing after an interruption. The outline is saved before human approval. Each chapter has search terms and evidence scoped to its objectives. Normalized URLs and DOIs produce stable source identifiers. The planner, evidence assessment, section writer and abstract generator each receive only the data needed for that step. A completed section is a checkpoint, so later quota errors can leave completed work intact. Counts for logical calls and estimated tokens make the trade-off between thoroughness and quota visible.
+
+Open academic_export.py to see how a single content representation feeds ReportLab and an editable Open XML Word package. The compiler converts source IDs into in-text citations, writes only cited references, and counts rendered PDF pages. The Word document stores paragraphs and styles in XML inside a ZIP package. Word updates the TOC field when requested. No new Python package is required.
+
+academic_retrieval.py separates original evidence from generated sections. Semantic mode caches embeddings by content digest and model. Keyword mode needs no embedding requests. academic_inputs.py previews guideline text or profiles a bounded CSV locally. Neither preview establishes institutional compliance or proves research findings.
+
+Exercises: Run the mocked 50-page acceptance case, trace why its rendered page count is lower, and inspect its DOCX with Python's zipfile module. Inject an unknown source ID and see export validation stop. Simulate a quota error after one completed section, resume, and compare section version IDs before and after.

@@ -20,3 +20,12 @@ These captures show actual command output from the low-memory Windows validation
 - [Built image inspection](docker-image-build.png)
 - [Research modes, container health, named-volume persistence and backup restore](docker-workflows.png)
 - [Complete Linux container regression result](docker-regression.png)
+
+## Advanced academic research
+
+Captured from the real dashboard with synthetic provider responses and a disposable database. The screenshots show a 50-page request and a sparse-evidence output. The separate automated layout test rendered 45 pages.
+
+- [Length and academic configuration](academic-configuration.png)
+- [Outline review and approval](academic-outline-review.png)
+- [Completed job and PDF and DOCX downloads](academic-completed-mock.png)
+- [Chapter editor and version controls](academic-chapter-editor.png)
