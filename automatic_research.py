@@ -363,11 +363,15 @@ def run_one():
 async def lifespan(_app):
     stop = asyncio.Event()
 
+    from academic_research import run_one as run_academic
+
     async def worker():
         while not stop.is_set():
             try:
                 if repo.DB_FILE.is_file():
                     await asyncio.to_thread(run_one)
+                    if not stop.is_set():
+                        await asyncio.to_thread(run_academic)
             except Exception as error:
                 logger.error('Research worker storage error (%s).', type(error).__name__)
             try:

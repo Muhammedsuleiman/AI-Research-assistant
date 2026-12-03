@@ -17,7 +17,8 @@ os.environ["REQUIRE_AUTH"] = "0"
 os.environ.pop("RESEARCH_DATA_DIR", None)
 TEST_FILES = ["test_models.py", "test_pdf_processor.py", "test_document_manager.py", "test_text_processor.py"]
 APPLICATION_FILES = ["main.py", "models.py", "storage.py", "pdf_processor.py", "document_manager.py",
-                     "text_processor.py", "database.py", "sqlite_repository.py", "api.py", "llm_service.py", "research_service.py", "report_service.py", "automatic_research.py", "report_retrieval.py"]
+                     "text_processor.py", "database.py", "sqlite_repository.py", "api.py", "llm_service.py", "research_service.py", "report_service.py", "automatic_research.py", "report_retrieval.py", "academic_api.py", "academic_models.py", "academic_research.py",
+                     "academic_export.py", "academic_quality.py", "academic_retrieval.py", "academic_inputs.py"]
 
 
 def run_module_tests():
@@ -92,7 +93,7 @@ def main():
     run_module_tests()
     test_end_to_end()
     subprocess.run([sys.executable, "-m", "pytest", "test_api.py", "test_database.py",
-                    "test_sqlite_repository.py", "test_llm.py", "test_research.py", "test_gemini.py", "test_automatic_research.py", "-v"], cwd=BASE_DIR, check=True, timeout=600)
+                    "test_sqlite_repository.py", "test_llm.py", "test_research.py", "test_gemini.py", "test_automatic_research.py", "test_academic_research.py", "-v"], cwd=BASE_DIR, check=True, timeout=600)
     print("\nALL TEST SUITES PASSED!")
 
 

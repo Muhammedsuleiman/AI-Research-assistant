@@ -109,15 +109,61 @@ def request_json(endpoint, payload, *, model=None):
         raise AIServiceError(502, 'AI provider returned an invalid response.') from error
 
 
-def generate_text(instructions, source, max_tokens=2400):
+def gemini_text(result, *, structured=False):
+    # Use fixed messages so provider-supplied text cannot leak through errors or job status.
+    malformed = 'Gemini returned a malformed generation response.'
+    if not isinstance(result, dict):
+        raise AIServiceError(502, malformed)
+    feedback = result.get('promptFeedback', {})
+    if not isinstance(feedback, dict):
+        raise AIServiceError(502, malformed)
+    reason = feedback.get('blockReason')
+    if isinstance(reason, str) and reason not in ('', 'BLOCK_REASON_UNSPECIFIED'):
+        raise AIServiceError(502, 'Gemini blocked the prompt.')
+    candidates = result.get('candidates', [])
+    if not isinstance(candidates, list):
+        raise AIServiceError(502, malformed)
+    if not candidates:
+        raise AIServiceError(502, 'Gemini returned no generation candidates.')
+    candidate = candidates[0]
+    if not isinstance(candidate, dict):
+        raise AIServiceError(502, malformed)
+    finish = candidate.get('finishReason')
+    if not isinstance(finish, str):
+        raise AIServiceError(502, malformed)
+    if finish in ('SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII',
+                  'MODEL_ARMOR', 'IMAGE_SAFETY', 'IMAGE_PROHIBITED_CONTENT', 'IMAGE_RECITATION'):
+        raise AIServiceError(502, 'Gemini blocked the generated response.')
+    if finish == 'MAX_TOKENS':
+        raise AIServiceError(502, 'Gemini truncated the response at its output token limit.')
+    if finish != 'STOP':
+        raise AIServiceError(502, 'Gemini stopped before completing the response.')
+    content = candidate.get('content', {})
+    parts = content.get('parts', []) if isinstance(content, dict) else None
+    if not isinstance(parts, list) or any(not isinstance(part, dict) or
+            ('text' in part and not isinstance(part['text'], str)) for part in parts):
+        raise AIServiceError(502, malformed)
+    separator = '' if structured else '\n'
+    text = separator.join(part['text'] for part in parts if 'text' in part and not part.get('thought')).strip()
+    if not text:
+        raise AIServiceError(502, 'Gemini returned an empty text response.')
+    return text
+
+
+def generate_text(instructions, source, max_tokens=2400, *, response_schema=None):
     _, model = settings()
     selected = provider()
+    if response_schema is not None and selected != 'gemini':
+        raise AIServiceError(422, 'Structured academic generation requires Gemini.')
     if selected == 'gemini':
         payload = {
             'systemInstruction': {'parts': [{'text': instructions}]},
             'contents': [{'role': 'user', 'parts': [{'text': source}]}],
             'generationConfig': {'maxOutputTokens': max_tokens + 2048},
         }
+        if response_schema is not None:
+            payload['generationConfig'].update(
+                responseMimeType='application/json', responseJsonSchema=response_schema)
         try:
             result = request_json('generateContent', payload, model=model)
         except AIServiceError as error:
@@ -131,21 +177,18 @@ def generate_text(instructions, source, max_tokens=2400):
             'model': model, 'instructions': instructions, 'input': source,
             'max_output_tokens': max_tokens, 'store': False,
         })
-    try:
-        if selected == 'gemini':
-            candidate = result['candidates'][0]
-            completed = candidate.get('finishReason') == 'STOP'
-            text = '\n'.join(part['text'] for part in candidate['content']['parts']
-                             if isinstance(part.get('text'), str) and not part.get('thought')).strip()
-        else:
+    if selected == 'gemini':
+        text = gemini_text(result, structured=response_schema is not None)
+    else:
+        try:
             completed = result.get('status') == 'completed'
             text = '\n'.join(part['text'] for item in result.get('output', [])
                              if item.get('type') == 'message' and item.get('role') == 'assistant'
                              for part in item.get('content', []) if part.get('type') == 'output_text').strip()
-    except (ValueError, TypeError, AttributeError, KeyError, IndexError) as error:
-        raise AIServiceError(502, 'AI provider returned an invalid or blocked response.') from error
-    if not completed or not text:
-        raise AIServiceError(502, 'AI provider did not return a complete answer.')
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError) as error:
+            raise AIServiceError(502, 'AI provider returned an invalid or blocked response.') from error
+        if not completed or not text:
+            raise AIServiceError(502, 'AI provider did not return a complete answer.')
     generation_model.set(model)
     return text
 

@@ -53,8 +53,11 @@ def history(project_id):
         return [dict(r) for r in conn.execute(select(history_table).where(history_table.c.project_id==project_id).order_by(history_table.c.created_at.desc()).limit(100)).mappings()]
 
 
-def generate(instructions, data, max_tokens=2400):
-    return generate_text(instructions, json.dumps(data, ensure_ascii=False), max_tokens)
+def generate(instructions, data, max_tokens=2400, *, response_schema=None):
+    source = json.dumps(data, ensure_ascii=False)
+    if response_schema is not None:
+        return generate_text(instructions, source, max_tokens, response_schema=response_schema)
+    return generate_text(instructions, source, max_tokens)
 
 
 def embed(texts, model):

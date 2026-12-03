@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
 import automatic_research as automatic
+from academic_api import router as academic_router
 import report_retrieval
 import sqlite_repository as repo
 from database import projects_table
@@ -347,3 +348,6 @@ def index_research_report(project_id: str, job_id: str):
 @app.post(JOB_PATH + "/{job_id}/ask", tags=JOB_TAG)
 def ask_about_research_report(project_id: str, job_id: str, data: QuestionRequest):
     return report_retrieval.answer(project_id, job_id, data.question, data.mode)
+
+
+app.include_router(academic_router)

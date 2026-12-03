@@ -4,3 +4,9 @@ fieldset { border: 1px solid #dbe3ec; border-radius: 8px; padding: 12px; min-wid
 fieldset[hidden] { display: none; }
 #job-detail { display: grid; gap: 16px; margin-top: 20px; }
 #job-list progress { width: 100%; }
+
+.academic-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 15rem),1fr)); gap:0.8rem; }
+#academic-output, #academic form { display:grid; gap:0.8rem; }
+#academic-output textarea { display:block; width:100%; min-height:10rem; }
+#academic-output progress { max-width:26rem; width:100%; }
+#academic-preview { white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Research Assistant | Workspace</title><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script></head><body>
-<aside class="sidebar"><div class="brand"><span class="mark">R</span><div>Research Assistant<small>AI WORKSPACE</small></div></div><nav><button class="nav active" data-panel="overview">◈ &nbsp; Overview</button><button class="nav" data-panel="documents">▤ &nbsp; Documents</button><button class="nav" data-panel="ask">✳ &nbsp; Ask AI</button><button class="nav" data-panel="jobs">Automatic research</button><button class="nav" data-panel="research">◎ &nbsp; Research agent</button><button class="nav" data-panel="history">◷ &nbsp; History & reports</button></nav><div class="sidefoot"><span id="ai-status">Checking AI configuration…</span><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a><small>Built by Muhammad Suleiman</small></div></aside>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Research Assistant | Workspace</title><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script><script defer src="/assets/academic.js"></script></head><body>
+<aside class="sidebar"><div class="brand"><span class="mark">R</span><div>Research Assistant<small>AI WORKSPACE</small></div></div><nav><button class="nav active" data-panel="overview">◈ &nbsp; Overview</button><button class="nav" data-panel="documents">▤ &nbsp; Documents</button><button class="nav" data-panel="ask">✳ &nbsp; Ask AI</button><button class="nav" data-panel="academic">Academic research</button><button class="nav" data-panel="jobs">Automatic research</button><button class="nav" data-panel="research">◎ &nbsp; Research agent</button><button class="nav" data-panel="history">◷ &nbsp; History & reports</button></nav><div class="sidefoot"><span id="ai-status">Checking AI configuration…</span><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a><small>Built by Muhammad Suleiman</small></div></aside>
 <main><header><div><p class="eyebrow">YOUR RESEARCH WORKSPACE</p><h1 id="heading">Overview</h1><p id="subtitle">Organize documents and turn evidence into insights.</p></div><button id="new-project" class="primary">+ New project</button></header><div id="notice" role="status" aria-live="polite" hidden></div><section class="workspace"><label for="project-select">Active research project</label><select id="project-select"><option value="">Select a project</option></select><span id="project-status" class="pill">No project selected</span></section>
 <section id="overview" class="panel"><div class="stats"><article><small>Research projects</small><strong id="project-count">0</strong><span>Across your workspace</span></article><article><small>Uploaded documents</small><strong id="doc-count">0</strong><span>In selected project</span></article><article><small>Research results</small><strong id="history-count">0</strong><span>Saved in history (up to 100)</span></article></div><div class="section-title"><h2>Research projects</h2><span class="muted">Select a project to begin</span></div><div id="projects" class="cards"></div></section>
 <section id="documents" class="panel" hidden><article class="surface"><h2>Upload research PDF</h2><p class="muted">Text-based PDF, maximum 50 MB. Duplicate files are rejected.</p><form id="upload-form"><input name="file" type="file" accept="application/pdf,.pdf" required><button class="primary">Upload document</button></form></article><div class="section-title"><h2>Document library</h2><button id="index-button">Build semantic index</button></div><div id="documents-list" class="cards"></div></section>
@@ -15,6 +15,54 @@
 </article>
 <h2>Research jobs and generated reports</h2><div id="job-list" class="cards"></div>
 <div id="job-detail"></div></section>
+
+<section id="academic" class="panel" hidden>
+<article class="surface">
+<h2>Advanced academic research</h2>
+<p>Use the selected project's topic and objectives. Online research can run without an uploaded PDF. Page counts are targets.</p>
+<form id="academic-form">
+<div class="academic-fields">
+<label>Depth<select name="depth"><option value="quick">Quick (2&ndash;5 pages)</option><option value="standard">Standard (5&ndash;15 pages)</option><option value="deep">Deep (15&ndash;30 pages)</option><option value="advanced" selected>Advanced academic (30&ndash;100+ pages)</option></select></label>
+<label>Target pages<input name="target_pages" type="number" min="2" max="150" list="academic-page-options" placeholder="Depth default"></label>
+<datalist id="academic-page-options"><option value="10"><option value="20"><option value="30"><option value="40"><option value="50"><option value="75"><option value="100"></datalist>
+<label>Target words<input name="target_words" type="number" min="200" max="45000" placeholder="Estimate from formatting"></label>
+<label>Academic level<select name="level" id="academic-level"></select></label>
+<label>Document type<select name="document_type" id="academic-document-type"></select></label>
+<label>Citation style<select name="citation_style"><option value="apa">APA 7</option><option value="harvard">Harvard author&ndash;date</option><option value="ieee">IEEE</option><option value="mla">MLA</option><option value="chicago">Chicago author&ndash;date</option></select></label>
+</div>
+<fieldset><legend>Evidence</legend>
+<label class="check"><input type="checkbox" name="web" checked> Internet</label>
+<label class="check"><input type="checkbox" name="academic" checked> Academic publications</label>
+<label class="check"><input type="checkbox" name="documents"> Uploaded documents</label>
+<label class="check"><input type="checkbox" name="open_access_only"> Require an open-access link for external evidence</label>
+<div class="academic-fields"><label>First publication year<input name="year_from" type="number" min="1800" max="2200"></label>
+<label>Last publication year<input name="year_to" type="number" min="1800" max="2200"></label></div>
+</fieldset>
+<details><summary>Research scope and additional instructions</summary><div class="academic-fields">
+<label>Background<textarea name="background" maxlength="3000"></textarea></label>
+<label>Scope<textarea name="scope" maxlength="3000"></textarea></label>
+<label>Geographic focus<input name="geographic_focus" maxlength="3000"></label>
+<label>Research questions (one per line)<textarea name="questions" maxlength="2600"></textarea></label>
+<label>Additional instructions<textarea name="instructions" maxlength="3000"></textarea></label></div></details>
+<details><summary>University formatting and cover page</summary><div id="academic-format-fields" class="academic-fields"></div></details>
+<label class="check"><input type="checkbox" name="auto_approve"> Approve the generated outline automatically</label>
+<label class="check"><input type="checkbox" name="consent" required> I authorize sending my topic, objectives, scope, instructions and selected evidence to configured AI and search services. Requests can consume quota or incur charges.</label>
+<div class="actions"><button type="button" id="academic-estimate">Estimate resources</button><button class="primary">Queue research plan</button></div>
+<p id="academic-estimate-result" role="status"></p>
+</form>
+</article>
+<details class="surface"><summary>Preview guidelines or profile a dataset locally</summary>
+<form id="academic-preview-form">
+<label>Input type<select name="kind"><option value="guidelines">University guidelines (PDF or DOCX)</option><option value="csv">Dataset (CSV)</option></select></label>
+<label>File<input type="file" name="file" required accept=".pdf,.docx,.csv"></label>
+<button class="primary">Preview input</button>
+</form>
+<pre id="academic-preview" aria-live="polite"></pre>
+</details>
+<div class="section-title"><h2>Academic research jobs</h2><label>Job<select id="academic-job"><option value="">Select a job</option></select></label></div>
+<div id="academic-output" aria-live="polite"></div>
+</section>
+
 <section id="history" class="panel" hidden><div class="section-title"><h2>Saved research activity</h2><button id="export-report" class="primary">Download PDF report</button></div><div id="history-list" class="cards"></div></section>
 <footer>AI outputs may be inaccurate. Verify evidence and citations before relying on them.</footer></main>
 <dialog id="project-dialog"><form id="project-form"><h2 id="dialog-title">New research project</h2><label>Title<input name="title" maxlength="200" required></label><label>Topic<input name="topic" maxlength="200" required></label><label>Description<textarea name="description" maxlength="5000" required></textarea></label><fieldset id="creation-settings"><legend>Research settings</legend><label>Research mode<select name="research_mode"><option value="document">Document-based research</option><option value="automatic">Automatic topic-based research</option><option value="hybrid">Hybrid research</option></select></label>
