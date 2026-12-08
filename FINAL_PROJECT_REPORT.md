@@ -31,7 +31,7 @@ The live evaluation used Gemini gemini-3.5-flash-lite, Quick depth, and one quer
 
 The [screenshot collection](docs/screenshots/README.md) includes real dashboard results, a page rendered from the downloaded PDF, and the actual stages observed by API polling. The stage image shows a transcript of the observed progression after the runs finished.
 
-The deployment configuration targets a private single-workspace service with one worker, persistent storage, HTTPS and a rate-limiting reverse proxy. The Linux Docker image was built and validated locally after Docker Desktop and WSL 2 became available. The repository has three local milestones and no configured remote. The source and database checkpoint stays private.
+The application is deployed as an authenticated single-workspace service on Render over HTTPS, with one worker and durable storage in Neon. The Linux Docker image was built and validated locally after Docker Desktop and WSL 2 became available. The Neon integration and Render blueprint were published to GitHub. The source and database checkpoint stays private. See [Render deployment verification](#render-deployment-verification) for the hosted results and service limits.
 
 ## Local persistence and restore validation
 
@@ -53,12 +53,11 @@ The rebuilt image also passed the health and report download checks on the resto
 
 The local history groups the application and tests, Docker configuration, and documentation with validation screenshots into separate commits. The publication review checked candidate files, the Git index and reachable history for private paths, common credential patterns and exact configured secret values. The screenshot review covered sample project data, provider output and validation transcripts. Local credentials, user data, uploads, backups and raw validation logs are excluded.
 
-The commits use the configured Git author identity, which includes an email address. Confirm its visibility before publishing the history.
+The commits use the configured Git author identity, which includes an email address. The approved Neon integration was published in commit `2b22e46`. [GitHub repository](https://github.com/Muhammedsuleiman/AI-Research-assistant).
 
 ## Outstanding work and approvals
 
-- Hosted deployment and any purchase require separate approval. Local Docker validation covered loopback access and disposable volumes.
-- Review publication scope and approve pushing the repository and sharing portfolio materials separately.
+- Further pushes, deployments, paid plan changes, and public sharing of portfolio materials require separate approval.
 - The current implementation samples uploaded pages, uses lexical source ranking and provider result order, and records source dates where available. It does not independently verify publisher authority or claim support. Academic full-text ingestion, Unicode font coverage, broad accessibility testing, per-user authorization and distributed job processing remain open.
 
 ## Advanced academic research extension
@@ -174,3 +173,23 @@ The PyCharm terminal could not resolve Neon because the CLI was installed in the
 The loopback smoke test initialized the production PostgreSQL schema additively and passed SELECT 1. It uploaded a disposable PDF through the FastAPI route and downloaded exactly the same bytes. It verified byte-identical downloads of a stored report PDF and an editable DOCX. Unsigned reads returned HTTP 403 in both buckets, and unauthenticated app downloads returned HTTP 401. The test disabled the background worker and used synthetic files without external AI calls. It removed its own records and objects after verification.
 
 An initial harness attempt passed the service checks but failed to remove a locked local log on Windows. The corrected harness shut down cleanly and all checks passed. Local SQLite research records still match the verified backup. No private local data was transferred. No GitHub push or public Render deployment occurred.
+
+## Render deployment verification
+
+Render built the Docker web service from GitHub `main` at commit `2b22e46874fdb3b52d95f05abb901b93ca3db4bb` and marked it `live`. The service runs one Free instance in Ohio with auto-deploy disabled. The checked-in blueprint omitted the compute plan, so the deployed service was created with the Free plan selected explicitly. [Deployed dashboard](https://ai-research-assistant-m013.onrender.com/dashboard).
+
+| Check | Observed result |
+| --- | --- |
+| Public `GET /health` | HTTP 200 with `status: healthy` |
+| Dashboard and projects API without credentials | HTTP 401 on both routes |
+| Dashboard and projects API with valid credentials | HTTP 200 on both routes. The API returned the expected projects list. |
+| Application startup | Logs confirmed PostgreSQL schema readiness, reachability of the two private Neon buckets, and application startup completion. |
+| Local Neon integration regression | Five tests passed in 6.50 seconds. Pytest emitted the existing fixture scope deprecation warning. |
+
+The hosted checks verified startup, authentication, and read access. The earlier loopback smoke test against Neon production verified PDF upload and byte-for-byte PDF and DOCX downloads. Research generation and file transfers through the public Render URL remain unverified. The deployment validation made no Gemini, Tavily, or OpenAlex requests.
+
+### Free plan limitations
+
+- Render spins down the web service after 15 minutes without incoming traffic. Restarting on the next request can take about a minute. Spin-downs and platform restarts can interrupt automatic and academic research jobs. [Idle spin-down](https://render.com/docs/free#spinning-down-on-idle).
+- The Free plan runs a single instance with an ephemeral filesystem and no persistent disk. Neon PostgreSQL stores durable project records, and the private Neon buckets store uploads and generated reports. [Filesystem and instance limits](https://render.com/docs/free#free-web-services).
+- The workspace shares 750 Free instance hours per month, plus included build-minute and bandwidth allowances. Render may suspend a Free service for unusually high outbound traffic, including calls to external databases, storage, and APIs. [Usage and traffic limits](https://render.com/docs/free#monthly-usage-limits).

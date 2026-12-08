@@ -17,11 +17,11 @@ The original Windows environment and working Gemini model configuration were ret
 | 11. Security and performance | Secret and storage audit complete for local workspace. Added declared body-size gate and SQL parameter redaction. Hosted rate limits and tenant separation remain open. |
 | 12. Automated and functional testing | Offline regression and approved live acceptance completed. See results below. |
 | 13. Acceptance scenarios | All three modes passed the bounded live acceptance run on the isolated Windows workspace. |
-| 14. Deployment preparation | Docker configuration and hosting notes prepared. Native Windows restart and backup/restore verified. Docker image, container health, named-volume persistence and backup restore verified locally. |
-| 15. GitHub documentation | Local Git milestones, publication audit and documentation prepared. Remote publication awaits approval. |
+| 14. Deployment | Native Windows and Docker persistence and restore verified. The Render Free deployment passed hosted health, authentication, and Neon connectivity checks. See [Render deployment](#render-deployment). |
+| 15. GitHub documentation | Publication audit completed and the verified Neon integration and Render blueprint were pushed to GitHub. This deployment record is local. |
 | 16. Portfolio materials | Drafts and the screenshot collection include live provider results, a downloaded PDF and supporting verification evidence. |
 | 17. Learning guide | Drafted with code walkthroughs and exercises. |
-| 18. Final report | Prepared. Live acceptance recorded. Native and Docker backup and restore verified. Hosted deployment remains pending. |
+| 18. Final report | Records live acceptance, native and Docker backup and restore, and hosted Render verification. |
 
 ## Audit
 
@@ -39,7 +39,7 @@ The original Windows environment and working Gemini model configuration were ret
 
 - The browser smoke check used a disposable database with provider credentials unset. It created a sample project, verified that selecting the automatic mode enabled auto-start, and opened the dashboard, upload panel, research controls and Swagger. See [screenshots](docs/screenshots/README.md).
 - Deployment guidance covers persistent storage, authentication, and proxy limits. Docker Desktop and WSL 2 are now available on this Windows environment.
-- Hosted deployment and GitHub publication require separate approval.
+- The initial GitHub publication and Render deployment were approved and completed. Future pushes, deployments, and paid plan changes require approval.
 - Academic full-text ingestion, independent source authority verification, broader PDF glyph coverage, mobile and assistive-technology acceptance, and multi-user authorization remain open. The application is suitable for a private single-workspace evaluation.
 
 ## Approved live acceptance
@@ -204,3 +204,15 @@ The PyCharm terminal could not resolve Neon because the CLI was installed in the
 The loopback smoke test initialized the production PostgreSQL schema additively and passed SELECT 1. It uploaded a disposable PDF through the FastAPI route and downloaded exactly the same bytes. It verified byte-identical downloads of a stored report PDF and an editable DOCX. Unsigned reads returned HTTP 403 in both buckets, and unauthenticated app downloads returned HTTP 401. The test disabled the background worker and used synthetic files without external AI calls. It removed its own records and objects after verification.
 
 An initial harness attempt passed the service checks but failed to remove a locked local log on Windows. The corrected harness shut down cleanly and all checks passed. Local SQLite research records still match the verified backup. No private local data was transferred. No GitHub push or public Render deployment occurred.
+
+## Render deployment
+
+Render reported commit `2b22e46` on `main` as `live`. The Docker web service uses one Free instance in Ohio with auto-deploy disabled. [Open the deployed dashboard](https://ai-research-assistant-m013.onrender.com/dashboard).
+
+- Public `GET /health` returned HTTP 200 with `status: healthy`.
+- `GET /dashboard` and `GET /api/v1/projects` returned HTTP 401 without credentials and HTTP 200 with valid credentials. The authenticated projects API returned the expected list response.
+- Startup logs confirmed the Neon PostgreSQL schema was ready and the private `uploads` and `reports` buckets were reachable. The five local Neon integration tests passed. PDF and DOCX byte-for-byte downloads were verified earlier in the loopback Neon smoke test. The hosted smoke check covered startup and read access.
+
+Render Free can spin down after 15 minutes without incoming traffic and can take about a minute to restart. Spin-downs and platform restarts can interrupt research jobs. The service runs on a single instance with ephemeral disk storage, so durable records and artifacts use Neon. Free instance hours, build minutes, and bandwidth are subject to workspace limits. High outbound traffic to external services can also lead to suspension. [Render Free web service limits](https://render.com/docs/free#free-web-services).
+
+The deployment check made no AI or search provider requests. The documentation update was kept local.
