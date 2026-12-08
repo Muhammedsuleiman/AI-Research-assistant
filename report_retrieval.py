@@ -2,10 +2,9 @@
 import re
 
 from sqlalchemy import Column, ForeignKey, JSON, String, Table, select
-from sqlalchemy.dialects.sqlite import insert
 
 import automatic_research as automatic
-from database import metadata
+from database import metadata, upsert
 from llm_service import AIServiceError
 import research_service as research
 import sqlite_repository as repo
@@ -48,7 +47,7 @@ def index(project_id, job_id):
         with repo.connection(write=True) as conn:
             for item, vector in zip(batch, embedded):
                 chunk_id = item['chunk_id']
-                conn.execute(insert(vectors).values(job_id=job_id, chunk_id=chunk_id,
+                conn.execute(upsert(conn, vectors).values(job_id=job_id, chunk_id=chunk_id,
                              model=cache_model, vector=vector).on_conflict_do_nothing())
                 cached[chunk_id] = vector
     return items, cached, model, len(pending)

@@ -17,6 +17,7 @@ from database import metadata
 from llm_service import AIServiceError, provider
 import research_service as research
 import sqlite_repository as repo
+import artifact_storage as artifacts
 
 logger = logging.getLogger(__name__)
 RUNNING = ('planning', 'searching_sources', 'processing_evidence', 'generating_chapters',
@@ -474,7 +475,8 @@ def execute(job):
     tolerance = bounded_setting('ACADEMIC_PAGE_TOLERANCE_PERCENT', 20, 5, 50) / 100
     summary['length_note'] = (None if abs(summary['pdf_pages'] - target) <= target * tolerance else
         'Rendered length differs from the target. Review evidence coverage and revise the outline if needed.')
-    checkpoint(job, 'completed', summary=summary, pdf=pdf, docx=docx, lease=None, deadline=None)
+    with artifacts.store_reports(pdf=pdf, docx=docx) as stored:
+        checkpoint(job, 'completed', summary=summary, lease=None, deadline=None, **stored)
 
 
 def run_one():
@@ -502,7 +504,8 @@ def export(project_id, job_id, kind):
         row = load(conn, project_id, job_id, (jobs.c.status, column))
         if row['status'] != 'completed':
             raise AIServiceError(409, 'The academic export is available after compilation.')
-        return row[kind]
+        value = row[kind]
+    return artifacts.read_report(value)
 
 
 def edit_section(project_id, job_id, chapter, section, text, expected_version):

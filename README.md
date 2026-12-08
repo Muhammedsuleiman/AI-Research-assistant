@@ -153,3 +153,15 @@ All paths begin at /api/v1/projects/{project_id}/academic-jobs.
 Run the complete suite with run_tests.py. The advanced tests use synthetic provider responses and separate databases. The offline 50-page configuration test validates orchestration and reports the actual shorter rendering from limited test evidence. A live long-form run requires separate approval and available provider quota.
 
 This workflow synthesizes secondary evidence. It can surface missing evidence and render a shorter paper. The app does not perform fieldwork or validate the truth of every cited claim. Academic-level formatting is configurable and still requires human review. Full-text retrieval, Excel or interview ingestion, independently verified peer-review classifications, institution-specific compliance, and automated tables and figures remain out of scope for this implementation.
+
+## Neon storage and Render
+
+SQLite and filesystem storage remain the default when running locally. To use Neon, set RESEARCH_DB_BACKEND to postgresql and RESEARCH_STORAGE_BACKEND to neon, then supply the linked branch's DATABASE_URL, DATABASE_URL_UNPOOLED, AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. The app loads .env.local and .env without overriding environment settings. Both files and the .neon link are ignored.
+
+The Python server uses Psycopg 3 and SQLAlchemy with TLS and a small runtime pool. Startup uses the direct URL to create missing tables, including the jobs, history, checkpoints and embedding caches. Existing SQLite rows and uploads stay local. Setting the PostgreSQL backend creates the equivalent schema on Neon and does not transfer existing private research records.
+
+Both Neon buckets in neon.ts are private. Boto3 uses path-style SigV4 requests. Uploaded PDFs go to the uploads bucket. Saved automatic and academic exports go to reports. Postgres keeps object references with the project data. Authenticated routes stream or return the files after checking the project association and workspace authentication. The legacy history export is still rendered on demand. Older local paths and inline report bytes remain readable.
+
+From the linked project root, run npm install and neon deploy to apply the bucket definitions and pull credentials. npm run build checks the existing dependency-free browser scripts and the Neon configuration syntax. Run python setup_project.py before starting Uvicorn. Startup applies the schema and checks that both buckets can be reached when Neon storage is enabled.
+
+The Render blueprint uses the Dockerfile, one instance, the existing health route and automatic deploys disabled. Configure the branch credentials and application password as Render environment secrets. Public activation, including creation of a potentially billed Render service, requires a separate release decision. One worker retains the existing SQLite-compatible job scheduling behavior.

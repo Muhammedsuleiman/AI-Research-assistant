@@ -1,0 +1,37 @@
+﻿services:
+  - type: web
+    name: ai-research-assistant
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: 'off'
+    numInstances: 1
+    healthCheckPath: /health
+    envVars:
+      - key: REQUIRE_AUTH
+        value: '1'
+      - key: APP_USERNAME
+        value: researcher
+      - key: APP_PASSWORD
+        sync: false
+      - key: RESEARCH_DB_BACKEND
+        value: postgresql
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: RESEARCH_STORAGE_BACKEND
+        value: neon
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: OPENALEX_API_KEY
+        sync: false

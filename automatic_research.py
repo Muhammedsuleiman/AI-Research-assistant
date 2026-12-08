@@ -19,6 +19,7 @@ from llm_service import AIServiceError, ai_status, generation_model
 from report_service import make_automatic_report
 import research_service as research
 import sqlite_repository as repo
+import artifact_storage as artifacts
 
 logger = logging.getLogger(__name__)
 TERMINAL = ('completed', 'cancelled', 'failed')
@@ -339,7 +340,8 @@ def execute(job):
     advance(job, 'generating_report')
     pdf = make_automatic_report(project, result, now(), options.depth)
     # The report becomes visible together with the completion state.
-    advance(job, 'completed', result=result, pdf=pdf, finished_at=now())
+    with artifacts.store_reports(pdf=pdf) as stored:
+        advance(job, 'completed', result=result, finished_at=now(), **stored)
 
 
 def run_one():
@@ -368,7 +370,7 @@ async def lifespan(_app):
     async def worker():
         while not stop.is_set():
             try:
-                if repo.DB_FILE.is_file():
+                if repo.database_available():
                     await asyncio.to_thread(run_one)
                     if not stop.is_set():
                         await asyncio.to_thread(run_academic)

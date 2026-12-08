@@ -14,6 +14,7 @@ import automatic_research as automatic
 from academic_api import router as academic_router
 import report_retrieval
 import sqlite_repository as repo
+import artifact_storage as artifacts
 from database import projects_table
 from models import ResearchProject
 import llm_service
@@ -55,6 +56,11 @@ async def missing_project(_request, error):
 @app.exception_handler(repo.DocumentConflict)
 async def conflict(_request, error):
     return JSONResponse(status_code=409, content={"detail": str(error)})
+
+
+@app.exception_handler(artifacts.ObjectStorageError)
+async def object_storage_error(_request, error):
+    return JSONResponse(status_code=503, content={"detail": str(error)})
 
 
 def storage_error(message, error):
@@ -173,6 +179,17 @@ def get_documents(project_id: str):
 
 
 # Day 12 — LLM integration
+@app.get("/api/v1/projects/{project_id}/documents/{document_id}/download", tags=["Documents"])
+def download_document(project_id: str, document_id: str):
+    from urllib.parse import quote
+
+    content, name = repo.get_document_file(project_id, document_id)
+    if isinstance(content, Path):
+        return FileResponse(content, media_type="application/pdf", filename=name)
+    disposition = "attachment; filename*=UTF-8''" + quote(name, safe='')
+    return Response(content, media_type="application/pdf", headers={"Content-Disposition": disposition})
+
+
 class SummaryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     style: Literal["brief", "detailed"] = "detailed"
@@ -336,7 +353,7 @@ def download_research_job_pdf(project_id: str, job_id: str):
     job = automatic.get_job(project_id, job_id, include_pdf=True)
     if job["status"] != "completed":
         raise HTTPException(409, "The PDF is available after the job completes.")
-    return Response(job["pdf"], media_type="application/pdf",
+    return Response(artifacts.read_report(job["pdf"]), media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="ai-research-report.pdf"'})
 
 @app.post(JOB_PATH + "/{job_id}/index", tags=JOB_TAG)

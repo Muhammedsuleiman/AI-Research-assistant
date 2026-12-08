@@ -1,9 +1,10 @@
-"""Active SQLite storage for the API, console and text processor."""
+"""Project repository for the API, console and text processor."""
 import hashlib
 import logging
 import shutil
 import uuid
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -11,8 +12,9 @@ from sqlalchemy import select, update, delete
 
 from database import (
     DB_FILE as DEFAULT_DB_FILE, DATA_DIR, create_db_engine,
-    projects_table, documents_table, read_rows,
+    projects_table, documents_table, read_rows, backend, postgres_engine, lock_writes,
 )
+import artifact_storage as artifacts
 from models import ResearchProject
 from pdf_processor import validate_pdf, extract_pdf
 
@@ -30,17 +32,20 @@ class DocumentConflict(ValueError):
     pass
 
 
+def database_available():
+    return backend() == 'postgresql' or DB_FILE.is_file()
+
+
 @contextmanager
 def connection(write=False):
-    # Fail rather than silently creating an empty replacement database.
-    if not DB_FILE.is_file():
-        raise FileNotFoundError("Run database.py to migrate your data first.")
-    engine = create_db_engine(DB_FILE)
+    postgres = backend() == 'postgresql'
+    if not postgres and not DB_FILE.is_file():
+        raise FileNotFoundError("Run setup_project.py to initialize storage first.")
+    engine = postgres_engine() if postgres else create_db_engine(DB_FILE)
     try:
         with engine.connect() as conn:
             if write:
-                # Serialize writers, including separate CLI/server processes.
-                conn.exec_driver_sql("BEGIN IMMEDIATE")
+                lock_writes(conn)
             try:
                 yield conn
                 if write:
@@ -49,7 +54,8 @@ def connection(write=False):
                 conn.rollback()
                 raise
     finally:
-        engine.dispose()
+        if not postgres:
+            engine.dispose()
 
 
 def _find_project(conn, project_id):
@@ -130,49 +136,72 @@ def generate_file_hash(path):
     return digest.hexdigest()
 
 
+def get_document_file(project_id, document_id):
+    with connection() as conn:
+        _find_project(conn, project_id)
+        row = conn.execute(select(documents_table.c.stored_path, documents_table.c.file_name).where(
+            documents_table.c.id == document_id, documents_table.c.project_id == project_id)).first()
+    if row is None:
+        raise ProjectNotFound("Research document not found.")
+    stored_path, name = row
+    prefix = f's3://{artifacts.UPLOAD_BUCKET}/'
+    if stored_path.startswith(prefix):
+        return artifacts.read(artifacts.UPLOAD_BUCKET, stored_path.removeprefix(prefix)), name
+    base = BASE_DIR.resolve()
+    path = (base / stored_path).resolve()
+    if not path.is_relative_to(base) or not path.is_file():
+        raise ProjectNotFound("Research document file not found.")
+    return path, name
+
+
 def upload_document(project_id, file_path):
     source = validate_pdf(file_path)
-    # Use UUID file names, never a user-provided path for permanent storage.
     document_id = str(uuid.uuid4())
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    destination = UPLOAD_DIR / f"{document_id}.pdf"
-    created = False
-    try:
-        # Open exclusively so an unexpected collision never overwrites a PDF.
-        with destination.open("xb") as output:
-            created = True
-            with source.open("rb") as original:
-                shutil.copyfileobj(original, output, length=1024 * 1024)
-        validate_pdf(destination)
-        file_hash = generate_file_hash(destination)
-        with connection(write=True) as conn:
-            _find_project(conn, project_id)
-            duplicate = conn.execute(select(documents_table.c.id).where(
-                documents_table.c.project_id == project_id,
-                documents_table.c.file_hash == file_hash
-            ).limit(1)).first()
-            if duplicate is not None:
-                raise DocumentConflict("This document already exists in this project.")
+    remote = artifacts.enabled()
+    with ExitStack() as stack:
+        if remote:
+            folder = Path(stack.enter_context(TemporaryDirectory()))
+        else:
+            UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+            folder = UPLOAD_DIR
+        destination = folder / f"{document_id}.pdf"
+        created = False
+        try:
+            with destination.open("xb") as output:
+                created = True
+                with source.open("rb") as original:
+                    shutil.copyfileobj(original, output, length=1024 * 1024)
+            validate_pdf(destination)
+            file_hash = generate_file_hash(destination)
             pdf = extract_pdf(destination)
-            title = pdf["title"]
-            if title == destination.stem:
-                title = source.stem
-            record = {
-                "id": document_id, "project_id": project_id,
-                "file_name": source.name, "file_hash": file_hash,
-                "stored_path": destination.relative_to(BASE_DIR).as_posix(),
-                "file_size": pdf["file_size"], "title": title,
-                "author": pdf["author"], "page_count": pdf["page_count"],
-                "pages": pdf["pages"],
-                "uploaded_at": datetime.now(timezone.utc).isoformat(),
-            }
-            conn.execute(documents_table.insert().values(**record))
-        return record
-    except BaseException:
-        if created:
-            try:
-                destination.unlink(missing_ok=True)
-            except OSError:
-                # Preserve the original failure; log any orphan requiring cleanup.
-                logger.exception("Could not remove failed upload: %s", destination)
-        raise
+            title = source.stem if pdf["title"] == destination.stem else pdf["title"]
+            with connection(write=True) as conn:
+                _find_project(conn, project_id)
+                duplicate = conn.execute(select(documents_table.c.id).where(
+                    documents_table.c.project_id == project_id,
+                    documents_table.c.file_hash == file_hash).limit(1)).first()
+                if duplicate is not None:
+                    raise DocumentConflict("This document already exists in this project.")
+                if remote:
+                    key = f'pdf/{document_id}.pdf'
+                    with destination.open('rb') as body:
+                        stack.enter_context(artifacts.uploaded_object(artifacts.UPLOAD_BUCKET, key, body, 'pdf'))
+                    stored_path = f's3://{artifacts.UPLOAD_BUCKET}/{key}'
+                else:
+                    stored_path = destination.relative_to(BASE_DIR).as_posix()
+                record = {
+                    "id": document_id, "project_id": project_id,
+                    "file_name": source.name, "file_hash": file_hash, "stored_path": stored_path,
+                    "file_size": pdf["file_size"], "title": title,
+                    "author": pdf["author"], "page_count": pdf["page_count"],
+                    "pages": pdf["pages"], "uploaded_at": datetime.now(timezone.utc).isoformat(),
+                }
+                conn.execute(documents_table.insert().values(**record))
+            return record
+        except BaseException:
+            if created and not remote:
+                try:
+                    destination.unlink(missing_ok=True)
+                except OSError:
+                    logger.warning("Could not clean up a failed document upload.")
+            raise

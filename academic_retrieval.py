@@ -3,10 +3,9 @@ import hashlib
 import re
 
 from sqlalchemy import Column, ForeignKey, JSON, String, Table, select
-from sqlalchemy.dialects.sqlite import insert
 
 import academic_research as academic
-from database import metadata
+from database import metadata, upsert
 from llm_service import AIServiceError, provider
 import research_service as research
 import sqlite_repository as repo
@@ -46,7 +45,7 @@ def indexed(job_id, items):
         answers = research.embed([text[digest] for digest in batch], model)
         with repo.connection(write=True) as conn:
             for digest, vector in zip(batch, answers):
-                conn.execute(insert(vectors).values(job_id=job_id, model=cache_model,
+                conn.execute(upsert(conn, vectors).values(job_id=job_id, model=cache_model,
                                                     digest=digest, vector=vector).on_conflict_do_nothing())
                 cached[digest] = vector
     return model, [cached[digest] for digest in digests]

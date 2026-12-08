@@ -10,9 +10,8 @@ from urllib.parse import urlparse
 
 import httpx
 from sqlalchemy import Column, ForeignKey, String, Text, JSON, Table, select, delete
-from sqlalchemy.dialects.sqlite import insert
 import sqlite_repository as repo
-from database import metadata
+from database import metadata, upsert
 from text_processor import process_document
 from llm_service import AIServiceError, settings, provider, request_json, generate_text
 
@@ -127,7 +126,7 @@ def vector_index(project_id):
         with repo.connection(write=True) as conn:
             for (c,digest),vec in zip(batch,values):
                 row={'document_id':c['document_id'],'chunk_id':c['id'],'model':cache_model,'digest':digest,'vector':vec}
-                stmt=insert(embedding_table).values(**row)
+                stmt=upsert(conn, embedding_table).values(**row)
                 conn.execute(stmt.on_conflict_do_update(index_elements=['document_id','chunk_id','model'],set_={'digest':digest,'vector':vec}))
                 vectors[c['id']]=vec
     return chunks,vectors,model,len(pending)

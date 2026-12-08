@@ -1,10 +1,31 @@
 """Prepare fresh or existing project without reimporting stale JSON backups."""
-from database import DB_FILE, DATA_DIR, migrate_records, read_database
-from pathlib import Path
+from database import DB_FILE, DATA_DIR, migrate_records, read_database, backend, lock_writes, metadata, postgres_engine
 from research_service import ensure_tables
 
 
+def setup_postgres():
+    # Register every persistent feature table before creating the schema.
+    import academic_retrieval
+    import report_retrieval
+    engine = postgres_engine(direct=True)
+    try:
+        with engine.begin() as conn:
+            lock_writes(conn)
+            metadata.create_all(conn)
+    finally:
+        engine.dispose()
+    from artifact_storage import enabled, verify_buckets
+
+    if enabled():
+        verify_buckets()
+        print('Uploads and reports buckets reachable.')
+    print('PostgreSQL schema ready.')
+    print('READY - start Uvicorn and open /dashboard.')
+
+
 def main():
+    if backend() == "postgresql":
+        return setup_postgres()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if DB_FILE.exists():
         snapshot = read_database()

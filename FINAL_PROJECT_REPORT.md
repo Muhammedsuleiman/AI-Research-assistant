@@ -152,3 +152,25 @@ The job stopped before saving a draft or reaching Chapter 2. SQLite integrity an
 ## Academic publication checkpoint
 
 The academic changes and documentation were prepared for GitHub publication with the latest live limitation documented. The audit excluded local environment files, databases, backups, research uploads and raw validation artifacts. The most recent Windows regression passed 93 pytest cases, 32 legacy checks and four CLI/API integration checkpoints. The latest budgeted live run stopped before Chapter 2 when Gemini rejected the first structured section-writing request with HTTP 400.
+
+## Neon integration and Render preparation
+
+The application now supports an explicit PostgreSQL backend with Psycopg and retains SQLite and local files by default. Its existing schema can be initialized in PostgreSQL over the direct connection without changing local research records. A read-only comparison against the verified SQLite backup confirmed that the original project, document and history rows are unchanged.
+
+The Neon configuration declares private uploads and reports buckets. The S3 adapter stores new PDFs and completed automatic and academic exports in those buckets, and the project-scoped API retrieves them using database references. Provider and app credentials remain environment variables. The Render Docker blueprint disables automatic deployment.
+
+Neon CLI 9.12.4 installed. The requested production link was written offline. Initial npm registry and dependency resolution failures were recovered, and npm run build passed. Importing neon.ts confirmed both bucket declarations are private. The app ran on disposable PostgreSQL and returned HTTP 200 for /health and /dashboard, and a synthetic PDF round-tripped through the app. The complete Windows regression passed 98 pytest cases, 32 legacy checks and four integration checkpoints, including mocked authenticated object upload/download and SDK bucket checks.
+
+Neon deploy still requires the user's browser sign-in. The production PostgreSQL connection, actual bucket existence and live S3 round trip remain unverified. No existing research data was transferred, and no push or public Render deployment occurred.
+
+### Neon authentication retry
+
+The user reported a successful browser sign-in. The retry of neon deploy from the project shell still reported that DEFAULT had no stored credential. The CLI profile list in that shell showed only DEFAULT with no authenticated account. No production database or object storage variables were pulled, so production PostgreSQL, bucket privacy and the live file round trip remain unverified. No push or public deployment occurred.
+
+### Neon production connectivity verified
+
+The PyCharm terminal could not resolve Neon because the CLI was installed in the agent's Node runtime. The agent CLI completed browser sign-in for DEFAULT. Neon deploy succeeded on the linked production branch, found the branch already matched neon.ts, and pulled the PostgreSQL and S3 settings into the ignored .env file. Neon bucket list confirmed that uploads and reports both exist with private access.
+
+The loopback smoke test initialized the production PostgreSQL schema additively and passed SELECT 1. It uploaded a disposable PDF through the FastAPI route and downloaded exactly the same bytes. It verified byte-identical downloads of a stored report PDF and an editable DOCX. Unsigned reads returned HTTP 403 in both buckets, and unauthenticated app downloads returned HTTP 401. The test disabled the background worker and used synthetic files without external AI calls. It removed its own records and objects after verification.
+
+An initial harness attempt passed the service checks but failed to remove a locked local log on Windows. The corrected harness shut down cleanly and all checks passed. Local SQLite research records still match the verified backup. No private local data was transferred. No GitHub push or public Render deployment occurred.

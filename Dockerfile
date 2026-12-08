@@ -3,7 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-ENV RESEARCH_DATA_DIR=/app/data REQUIRE_AUTH=1 PYTHONUNBUFFERED=1
+ENV RESEARCH_DATA_DIR=/app/data REQUIRE_AUTH=1 PYTHONUNBUFFERED=1 RESEARCH_DB_BACKEND=sqlite RESEARCH_STORAGE_BACKEND=local
 RUN mkdir -p /app/data && useradd -m appuser && chown -R appuser:appuser /app
 USER appuser
 EXPOSE 8000

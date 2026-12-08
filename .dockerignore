@@ -14,3 +14,7 @@ documents.json
 uploads
 chunks
 data
+.neon
+.aws
+.npmrc
+node_modules

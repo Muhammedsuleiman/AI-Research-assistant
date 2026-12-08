@@ -22,3 +22,7 @@ data/
 *.tmp
 .DS_Store
 Thumbs.db
+.neon
+node_modules/
+.aws/
+.npmrc
